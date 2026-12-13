@@ -669,7 +669,7 @@ static size_t swebp__proxy_read(size_t size, void *dest, void *userdata)
 
 	if (nextpos >= proxy->length)
 	{
-		readed = size - (proxy->length - nextpos);
+		readed = (pos < proxy->length) ? (proxy->length - pos) : 0;
 		nextpos = proxy->length;
 	}
 	else
@@ -4263,7 +4263,7 @@ static simplewebp_error swebp__decode_lossy(simplewebp *simplewebp, struct swebp
 
 	vp8size = swebp__proxy_size(input.userdata);
 	/* Sanity check */
-	if (vp8d->frame_header.partition_length > vp8size)
+	if (vp8size < 10 || vp8d->frame_header.partition_length > (vp8size - 10))
 		return SIMPLEWEBP_CORRUPT_ERROR;
 
 	/* Read all VP8 chunk */
